@@ -4,16 +4,21 @@ import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
 import { AuthService } from './auth.service';
 
+const getCookieOptions = () => {
+  const isProd = process.env.NODE_ENV === 'production';
+  return {
+    secure: isProd,
+    httpOnly: true,
+    sameSite: isProd ? ('none' as const) : ('lax' as const),
+    maxAge: 90 * 24 * 60 * 60 * 1000,
+  };
+};
+
 const registerUser = catchAsync(async (req: Request, res: Response) => {
   const result = await AuthService.registerUser(req.body);
   const { refreshToken, accessToken, user } = result;
 
-  const cookieOptions = {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    sameSite: 'lax' as const,
-    maxAge: 90 * 24 * 60 * 60 * 1000,
-  };
+  const cookieOptions = getCookieOptions();
 
   res.cookie('refreshToken', refreshToken, cookieOptions);
   res.cookie('accessToken', accessToken, {
@@ -37,12 +42,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
   const result = await AuthService.loginUser(req.body);
   const { refreshToken, accessToken, user } = result;
 
-  const cookieOptions = {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    sameSite: 'lax' as const,
-    maxAge: 90 * 24 * 60 * 60 * 1000,
-  };
+  const cookieOptions = getCookieOptions();
 
   res.cookie('refreshToken', refreshToken, cookieOptions);
   res.cookie('accessToken', accessToken, {
@@ -66,10 +66,10 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
   const token = req.cookies?.refreshToken || req.body?.refreshToken;
   const result = await AuthService.refreshToken(token);
 
+  const cookieOptions = getCookieOptions();
+
   res.cookie('accessToken', result.accessToken, {
-    secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    sameSite: 'lax',
+    ...cookieOptions,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -93,8 +93,9 @@ const getMe = catchAsync(async (req: Request, res: Response) => {
 });
 
 const logout = catchAsync(async (_req: Request, res: Response) => {
-  res.clearCookie('accessToken');
-  res.clearCookie('refreshToken');
+  const cookieOptions = getCookieOptions();
+  res.clearCookie('accessToken', cookieOptions);
+  res.clearCookie('refreshToken', cookieOptions);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

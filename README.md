@@ -4,6 +4,14 @@
 
 ---
 
+## 🌐 Live Deployment Links
+
+- 🖥️ **Live Web Application (Vercel):** [https://subscription-and-service-booking-sy.vercel.app/](https://subscription-and-service-booking-sy.vercel.app/)
+- ⚙️ **Backend API Engine (Render):** [https://servisync-backend-api.onrender.com/](https://servisync-backend-api.onrender.com/)
+- 🩺 **API Health Check:** [https://servisync-backend-api.onrender.com/health](https://servisync-backend-api.onrender.com/health)
+
+---
+
 ## 🌟 Key Highlights & Engineering Features
 
 - 🛡️ **Zero Overbooking Concurrency Defense:** Implements PostgreSQL Row-Level Locking (`SELECT ... FOR UPDATE`) inside atomic database transactions (`$transaction`), completely preventing race conditions when multiple users simultaneously book the last remaining capacity of a time slot.
