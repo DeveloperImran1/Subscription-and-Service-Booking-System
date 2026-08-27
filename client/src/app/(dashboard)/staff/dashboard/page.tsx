@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { CheckCircle2, Clock, Calendar, Wrench, ShieldCheck } from "lucide-react";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function StaffDashboardPage() {
   const [assignedBookings, setAssignedBookings] = useState<IBooking[]>([]);
   const [assignedSlots, setAssignedSlots] = useState<ISlot[]>([]);
@@ -73,8 +75,16 @@ export default function StaffDashboardPage() {
       header: "Customer",
       accessor: (row: IBooking) => (
         <div className="space-y-0.5">
-          <span className="font-bold text-slate-900 block text-xs">{row.user?.name}</span>
-          <span className="text-[11px] text-slate-400">{row.user?.email}</span>
+          <span className="font-bold text-slate-900 block text-xs">
+            {row.user?.name ||
+              row.customer?.name ||
+              row.user?.profile?.fullName ||
+              row.customer?.profile?.fullName ||
+              "Customer"}
+          </span>
+          <span className="text-[11px] text-slate-400">
+            {row.user?.email || row.customer?.email}
+          </span>
         </div>
       ),
     },

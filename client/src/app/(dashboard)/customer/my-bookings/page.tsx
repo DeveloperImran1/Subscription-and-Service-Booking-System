@@ -10,6 +10,8 @@ import { Clock, Calendar, AlertCircle } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function CustomerBookingsPage() {
   const [bookings, setBookings] = useState<IBooking[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);

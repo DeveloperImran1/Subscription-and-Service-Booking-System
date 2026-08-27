@@ -1,20 +1,39 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Calendar, Menu, X, LogIn, UserCheck, ShieldCheck, User } from "lucide-react";
+import { Sparkles, Menu, X, LogIn, ShieldCheck, User } from "lucide-react";
 import { IUser } from "@/types";
+import { clientFetch } from "@/services/clientFetch";
+import { toast } from "sonner";
 
 interface NavbarProps {
   user?: IUser | null;
   onLogout?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
+export const Navbar: React.FC<NavbarProps> = ({ user: initialUser, onLogout }) => {
+  const [currentUser, setCurrentUser] = useState<IUser | null>(initialUser || null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (initialUser) {
+      setCurrentUser(initialUser);
+    } else {
+      clientFetch("/auth/me")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && data.data) {
+            setCurrentUser(data.data);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [initialUser, pathname]);
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -23,11 +42,25 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
   ];
 
   const getDashboardLink = () => {
-    if (!user) return "/login";
-    if (user.role === "ADMIN") return "/admin/dashboard";
-    if (user.role === "STAFF") return "/staff/dashboard";
+    if (!currentUser) return "/login";
+    if (currentUser.role === "ADMIN") return "/admin/dashboard";
+    if (currentUser.role === "STAFF") return "/staff/dashboard";
     return "/customer/dashboard";
   };
+
+  const handleLogout = async () => {
+    try {
+      await clientFetch("/auth/logout", { method: "POST" });
+      setCurrentUser(null);
+      toast.success("Logged out successfully");
+      router.push("/login");
+      router.refresh();
+    } catch {
+      router.push("/login");
+    }
+  };
+
+  const activeUser = currentUser;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
@@ -67,42 +100,39 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
           })}
         </nav>
 
-        {/* Action Buttons */}
+        {/* Right CTA */}
         <div className="hidden md:flex items-center gap-3">
-          {user ? (
+          {activeUser ? (
             <div className="flex items-center gap-3">
               <Link href={getDashboardLink()}>
-                <Button variant="outline" className="rounded-xl font-semibold border-slate-300">
-                  {user.role === "ADMIN" ? (
-                    <ShieldCheck className="mr-2 h-4 w-4 text-purple-600" />
-                  ) : user.role === "STAFF" ? (
-                    <UserCheck className="mr-2 h-4 w-4 text-emerald-600" />
+                <Button variant="outline" className="rounded-xl font-bold border-slate-200 text-xs h-9">
+                  {activeUser.role === "ADMIN" ? (
+                    <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
                   ) : (
-                    <User className="mr-2 h-4 w-4 text-blue-600" />
+                    <User className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
                   )}
-                  {user.profile?.fullName || user.email.split("@")[0]} ({user.role})
+                  Dashboard ({activeUser.role})
                 </Button>
               </Link>
-              {onLogout && (
-                <Button
-                  variant="ghost"
-                  onClick={onLogout}
-                  className="rounded-xl text-slate-500 hover:text-rose-600 font-medium"
-                >
-                  Logout
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onLogout || handleLogout}
+                className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 font-semibold"
+              >
+                Logout
+              </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <Link href="/login">
-                <Button variant="ghost" className="rounded-xl font-semibold text-slate-700">
+                <Button variant="ghost" className="rounded-xl font-semibold text-slate-700 text-xs">
                   <LogIn className="mr-2 h-4 w-4" />
                   Log In
                 </Button>
               </Link>
               <Link href="/register">
-                <Button className="rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+                <Button className="rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm text-xs">
                   Get Started
                 </Button>
               </Link>
@@ -137,25 +167,24 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
             </Link>
           ))}
           <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
-            {user ? (
+            {activeUser ? (
               <>
                 <Link href={getDashboardLink()} onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full bg-blue-600 text-white font-semibold">
-                    Go to Dashboard ({user.role})
+                    Go to Dashboard ({activeUser.role})
                   </Button>
                 </Link>
-                {onLogout && (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onLogout();
-                    }}
-                    className="w-full text-rose-600 font-semibold"
-                  >
-                    Logout
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    if (onLogout) onLogout();
+                    else handleLogout();
+                  }}
+                  className="w-full text-rose-600 font-semibold"
+                >
+                  Logout
+                </Button>
               </>
             ) : (
               <>

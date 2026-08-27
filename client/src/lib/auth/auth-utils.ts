@@ -1,5 +1,7 @@
 import { UserRole } from "@/types";
 
+export type { UserRole };
+
 export type RouteOwner = "ADMIN" | "STAFF" | "CUSTOMER" | "COMMON" | null;
 
 export const isAuthRoute = (pathname: string): boolean => {

@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 
@@ -10,6 +9,7 @@ interface TablePaginationProps {
   limit: number;
   total: number;
   totalPage?: number;
+  onPageChange?: (page: number) => void;
 }
 
 export const TablePagination: React.FC<TablePaginationProps> = ({
@@ -17,20 +17,11 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
   limit,
   total,
   totalPage = Math.ceil(total / limit) || 1,
+  onPageChange,
 }) => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPage || newPage === page) return;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(newPage));
-
-    startTransition(() => {
-      router.push(`?${params.toString()}`);
-    });
+    if (onPageChange) onPageChange(newPage);
   };
 
   const startRecord = total === 0 ? 0 : (page - 1) * limit + 1;
@@ -50,7 +41,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           size="icon"
           className="h-8 w-8 rounded-lg"
           onClick={() => handlePageChange(1)}
-          disabled={page <= 1 || isPending}
+          disabled={page <= 1}
         >
           <ChevronsLeft className="h-4 w-4" />
         </Button>
@@ -59,7 +50,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           size="icon"
           className="h-8 w-8 rounded-lg"
           onClick={() => handlePageChange(page - 1)}
-          disabled={page <= 1 || isPending}
+          disabled={page <= 1}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -73,7 +64,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           size="icon"
           className="h-8 w-8 rounded-lg"
           onClick={() => handlePageChange(page + 1)}
-          disabled={page >= totalPage || isPending}
+          disabled={page >= totalPage}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
@@ -82,7 +73,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           size="icon"
           className="h-8 w-8 rounded-lg"
           onClick={() => handlePageChange(totalPage)}
-          disabled={page >= totalPage || isPending}
+          disabled={page >= totalPage}
         >
           <ChevronsRight className="h-4 w-4" />
         </Button>

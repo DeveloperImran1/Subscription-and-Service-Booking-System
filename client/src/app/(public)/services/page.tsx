@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Search, Wrench } from "lucide-react";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function ServicesPage() {
   const [services, setServices] = useState<IService[]>([]);
   const [categories, setCategories] = useState<ICategory[]>([]);

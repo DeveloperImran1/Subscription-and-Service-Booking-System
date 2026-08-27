@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -27,26 +26,29 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TableSkeleton } from "./TableSkeleton";
 
-export interface Column<T> {
+export interface Column<T = any> {
   header: string;
   accessor: keyof T | ((row: T) => React.ReactNode);
   className?: string;
   sortKey?: string;
 }
 
-interface ManagementTableProps<T> {
+export interface ManagementTableProps<T = any> {
   data: T[];
   columns: Column<T>[];
   onView?: (row: T) => void;
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
-  getRowKey: (row: T) => string;
+  getRowKey?: (row: T) => string;
   emptyMessage?: string;
   isRefreshing?: boolean;
+  isLoading?: boolean;
+  searchKey?: string;
 }
 
-export function ManagementTable<T>({
+export function ManagementTable<T extends Record<string, any> = any>({
   data = [],
   columns = [],
   onView,
@@ -55,31 +57,19 @@ export function ManagementTable<T>({
   getRowKey,
   emptyMessage = "No records found.",
   isRefreshing = false,
+  isLoading = false,
 }: ManagementTableProps<T>) {
   const hasActions = onView || onEdit || onDelete;
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
-
-  const currentSortBy = searchParams.get("sortBy") || "";
-  const currentSortOrder = searchParams.get("sortOrder") || "desc";
+  const [currentSortBy, setCurrentSortBy] = useState<string>("");
+  const [currentSortOrder, setCurrentSortOrder] = useState<"asc" | "desc">("desc");
 
   const handleSort = (sortKey: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-
     if (currentSortBy === sortKey) {
-      const newOrder = currentSortOrder === "asc" ? "desc" : "asc";
-      params.set("sortOrder", newOrder);
+      setCurrentSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
-      params.set("sortBy", sortKey);
-      params.set("sortOrder", "desc");
+      setCurrentSortBy(sortKey);
+      setCurrentSortOrder("desc");
     }
-
-    params.set("page", "1");
-
-    startTransition(() => {
-      router.push(`?${params.toString()}`);
-    });
   };
 
   const getSortIcon = (sortKey?: string) => {
@@ -93,6 +83,31 @@ export function ManagementTable<T>({
       <ArrowDown className="ml-1.5 h-3.5 w-3.5 text-blue-600 font-bold" />
     );
   };
+
+  const defaultGetRowKey = (item: any) =>
+    item?.id || item?.key || item?._id || String(Math.random());
+
+  const resolveKey = getRowKey || defaultGetRowKey;
+
+  if (isLoading) {
+    return (
+      <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs">
+        <TableSkeleton columns={columns.length + (hasActions ? 1 : 0)} rows={5} />
+      </div>
+    );
+  }
+
+  // Sort data if currentSortBy is set
+  const sortedData = [...data].sort((a, b) => {
+    if (!currentSortBy) return 0;
+    const aVal = a[currentSortBy];
+    const bVal = b[currentSortBy];
+    if (aVal === bVal) return 0;
+    if (aVal === undefined || aVal === null) return 1;
+    if (bVal === undefined || bVal === null) return -1;
+    const comparison = aVal > bVal ? 1 : -1;
+    return currentSortOrder === "asc" ? comparison : -comparison;
+  });
 
   return (
     <div className="relative rounded-xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
@@ -129,7 +144,7 @@ export function ManagementTable<T>({
         </TableHeader>
 
         <TableBody>
-          {data.length === 0 ? (
+          {sortedData.length === 0 ? (
             <TableRow>
               <TableCell
                 colSpan={columns.length + (hasActions ? 1 : 0)}
@@ -139,8 +154,8 @@ export function ManagementTable<T>({
               </TableCell>
             </TableRow>
           ) : (
-            data.map((item) => (
-              <TableRow key={getRowKey(item)} className="hover:bg-slate-50/75 transition-colors">
+            sortedData.map((item) => (
+              <TableRow key={resolveKey(item)} className="hover:bg-slate-50/75 transition-colors">
                 {columns.map((col, idx) => (
                   <TableCell key={idx} className={col.className}>
                     {typeof col.accessor === "function"

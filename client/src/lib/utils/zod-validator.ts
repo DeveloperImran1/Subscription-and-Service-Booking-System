@@ -14,10 +14,14 @@ export const zodValidator = <T>(payload: T, schema: ZodTypeAny): IValidationStat
   const validated = schema.safeParse(payload);
 
   if (!validated.success) {
-    const errorIssues = validated.error.issues.map((issue) => ({
-      field: issue.path[issue.path.length - 1],
-      message: issue.message,
-    }));
+    const errorIssues = validated.error.issues.map((issue) => {
+      const rawField = issue.path[issue.path.length - 1];
+      const field = typeof rawField === "number" ? rawField : String(rawField ?? "");
+      return {
+        field,
+        message: issue.message,
+      };
+    });
 
     return {
       success: false,

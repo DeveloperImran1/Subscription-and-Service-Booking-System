@@ -10,6 +10,8 @@ import { Zap, CheckCircle2, Clock } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function CustomerSubscriptionsPage() {
   const [activeSubscription, setActiveSubscription] = useState<ISubscription | null>(null);
   const [plans, setPlans] = useState<ISubscriptionPlan[]>([]);

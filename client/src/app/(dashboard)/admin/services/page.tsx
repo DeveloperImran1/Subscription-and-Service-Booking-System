@@ -17,6 +17,8 @@ import { Plus, Edit2, Trash2, Clock } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminServicesPage() {
   const [services, setServices] = useState<IService[]>([]);
   const [categories, setCategories] = useState<ICategory[]>([]);
@@ -166,10 +168,10 @@ export default function AdminServicesPage() {
               setFormData({
                 name: row.name,
                 description: row.description || "",
-                price: row.price,
+                price: Number(row.price),
                 durationMin: row.durationMin,
                 categoryId: row.categoryId,
-                imageUrl: row.imageUrl || "",
+                imageUrl: row.imageUrl || row.image || "",
                 status: row.status,
               });
               setIsDialogOpen(true);

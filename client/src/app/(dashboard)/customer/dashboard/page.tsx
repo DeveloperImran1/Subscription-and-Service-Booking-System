@@ -19,6 +19,8 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function CustomerDashboardPage() {
   const [activeSubscription, setActiveSubscription] = useState<ISubscription | null>(null);
   const [recentBookings, setRecentBookings] = useState<IBooking[]>([]);

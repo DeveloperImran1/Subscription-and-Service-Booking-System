@@ -9,21 +9,28 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface TableSkeletonProps {
+export interface TableSkeletonProps {
   columnsCount?: number;
   rowsCount?: number;
+  columns?: number;
+  rows?: number;
 }
 
 export const TableSkeleton: React.FC<TableSkeletonProps> = ({
-  columnsCount = 5,
-  rowsCount = 5,
+  columnsCount,
+  rowsCount,
+  columns,
+  rows,
 }) => {
+  const finalColumns = columnsCount ?? columns ?? 5;
+  const finalRows = rowsCount ?? rows ?? 5;
+
   return (
     <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
       <Table>
         <TableHeader>
           <TableRow>
-            {Array.from({ length: columnsCount }).map((_, idx) => (
+            {Array.from({ length: finalColumns }).map((_, idx) => (
               <TableHead key={idx}>
                 <Skeleton className="h-4 w-24" />
               </TableHead>
@@ -31,9 +38,9 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: rowsCount }).map((_, rIdx) => (
+          {Array.from({ length: finalRows }).map((_, rIdx) => (
             <TableRow key={rIdx}>
-              {Array.from({ length: columnsCount }).map((_, cIdx) => (
+              {Array.from({ length: finalColumns }).map((_, cIdx) => (
                 <TableCell key={cIdx}>
                   <Skeleton className="h-4 w-full max-w-[120px]" />
                 </TableCell>

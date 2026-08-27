@@ -17,6 +17,8 @@ import { Plus, Edit2, Trash2, Zap } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminPlansPage() {
   const [plans, setPlans] = useState<ISubscriptionPlan[]>([]);
   const [services, setServices] = useState<IService[]>([]);
@@ -178,7 +180,7 @@ export default function AdminPlansPage() {
               setFormData({
                 name: row.name,
                 description: row.description || "",
-                price: row.price,
+                price: Number(row.price),
                 durationDays: row.durationDays,
                 serviceCredits: row.serviceCredits,
                 isActive: row.isActive,

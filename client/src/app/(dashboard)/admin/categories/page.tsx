@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ICategory } from "@/types";
-import { ManagementTable } from "@/components/table/ManagementTable";
+import { ManagementTable, Column } from "@/components/table/ManagementTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,6 +14,8 @@ import {
 import { toast } from "sonner";
 import { Plus, Edit2, Trash2 } from "lucide-react";
 import { clientFetch } from "@/services/clientFetch";
+
+export const dynamic = "force-dynamic";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<ICategory[]>([]);
@@ -88,7 +90,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const columns = [
+  const columns: Column<ICategory>[] = [
     { header: "Category Name", accessor: "name", className: "font-bold text-slate-900" },
     { header: "Slug", accessor: "slug", className: "text-slate-500 font-mono text-xs" },
     {

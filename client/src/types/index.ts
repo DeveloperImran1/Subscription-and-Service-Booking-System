@@ -31,6 +31,8 @@ export interface IUserProfile {
 export interface IUser {
   id: string;
   email: string;
+  name?: string;
+  phone?: string;
   role: UserRole;
   status: UserStatus;
   createdAt: string;
@@ -57,10 +59,11 @@ export interface IService {
   name: string;
   slug: string;
   description: string;
-  price: number | string;
+  price: number;
   durationMin: number;
   status: ServiceStatus;
   image?: string;
+  imageUrl?: string;
   createdAt: string;
   category?: ICategory;
   slots?: ISlot[];
@@ -74,7 +77,7 @@ export interface ISubscriptionPlan {
   id: string;
   name: string;
   description: string;
-  price: number | string;
+  price: number;
   durationDays: number;
   serviceCredits: number;
   isActive: boolean;
@@ -114,6 +117,7 @@ export interface ISlot {
   isActive: boolean;
   createdAt: string;
   service?: IService;
+  staff?: IUser;
   staffSlots?: Array<{
     id: string;
     staffId: string;
@@ -125,7 +129,7 @@ export interface IPayment {
   id: string;
   bookingId: string;
   transactionId: string;
-  amount: number | string;
+  amount: number;
   status: PaymentStatus;
   paymentMethod: string;
   paidAt?: string;
@@ -142,13 +146,14 @@ export interface IBooking {
   slotId: string;
   subscriptionId?: string;
   bookingType: BookingType;
-  price: number | string;
+  price: number;
   status: BookingStatus;
   createdAt: string;
   service: IService;
   slot: ISlot;
   subscription?: ISubscription;
-  customer: IUser;
+  customer?: IUser;
+  user?: IUser;
   payment?: IPayment;
 }
 

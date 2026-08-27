@@ -13,6 +13,8 @@ import { Activity } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminDashboardPage() {
   const [meta, setMeta] = useState<IAdminDashboardMeta | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);

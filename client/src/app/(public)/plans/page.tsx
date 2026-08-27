@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Zap, CheckCircle2 } from "lucide-react";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function PlansPage() {
   const [plans, setPlans] = useState<ISubscriptionPlan[]>([]);
   const [activeSubscription, setActiveSubscription] = useState<ISubscription | null>(null);

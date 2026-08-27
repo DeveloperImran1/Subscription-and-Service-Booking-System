@@ -18,6 +18,8 @@ import {
 import { toast } from "sonner";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [services, setServices] = useState<IService[]>([]);

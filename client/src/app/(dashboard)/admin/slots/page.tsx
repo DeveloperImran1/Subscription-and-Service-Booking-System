@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { Plus, Trash2, Calendar, Clock, UserCheck } from "lucide-react";
 import { clientFetch } from "@/services/clientFetch";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminSlotsPage() {
   const [slots, setSlots] = useState<ISlot[]>([]);
   const [services, setServices] = useState<IService[]>([]);
@@ -169,7 +171,11 @@ export default function AdminSlotsPage() {
       accessor: (row: ISlot) => (
         <div className="flex items-center gap-1.5 text-xs text-slate-700">
           <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-          <span>{row.staff ? row.staff.name : "Unassigned"}</span>
+          <span>
+            {row.staff
+              ? row.staff.name || row.staff.profile?.fullName || row.staff.email
+              : "Unassigned"}
+          </span>
         </div>
       ),
     },
@@ -313,7 +319,7 @@ export default function AdminSlotsPage() {
                 <option value="">None (Unassigned)</option>
                 {staffList.map((st) => (
                   <option key={st.id} value={st.id}>
-                    {st.name} ({st.email})
+                    {st.name || st.profile?.fullName || st.email} ({st.email})
                   </option>
                 ))}
               </select>
