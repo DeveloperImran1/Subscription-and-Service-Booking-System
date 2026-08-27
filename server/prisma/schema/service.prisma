@@ -1,0 +1,36 @@
+model Category {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  slug        String        @unique
+  description String?
+  icon        String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  services    Service[]
+
+  @@map("categories")
+}
+
+model Service {
+  id           String        @id @default(uuid())
+  categoryId   String
+  name         String
+  slug         String        @unique
+  description  String
+  price        Decimal       @db.Decimal(10, 2)
+  durationMin  Int
+  status       ServiceStatus @default(ACTIVE)
+  image        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  planServices PlanService[]
+  slots        Slot[]
+  bookings     Booking[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@map("services")
+}

@@ -1,0 +1,45 @@
+📖 প্রজেক্টটি নিজে নিজে কন্ট্রোল ও রান করার সম্পূর্ণ গাইডলাইন (Step-by-Step)
+ভবিষ্যতে আপনি নিজে যেভাবে প্রজেক্টটি স্টার্ট, স্টপ বা রিস্টার্ট করবেন:
+
+১. পুরো সিস্টেম চালু করতে (Docker Backend + Local Frontend)
+ধাপ ১: রুট ফোল্ডার (Subscription & Service Booking System) থেকে টার্মিনালে রান করুন:
+
+bash
+docker compose up -d
+(এটি PostgreSQL ডাটাবেজ এবং Express ব্যাকএন্ড কনটেইনার ব্যাকগ্রাউন্ডে স্টার্ট করে দিবে।)
+
+ধাপ ২: ফ্রন্টএন্ড চালানোর জন্য client/ ফোল্ডারে গিয়ে টার্মিনালে দিন:
+
+bash
+cd client
+npm run dev
+এরপর ব্রাউজারে http://localhost:3000 ওপেন করুন।
+
+২. ডকার কনটেইনারের স্ট্যাটাস ও লগ দেখার কমান্ড
+চলমান কনটেইনার চেক করতে:
+bash
+docker ps
+ব্যাকএন্ডের লাইভ লগ দেখতে:
+bash
+docker logs -f subscription-booking-backend
+ডাটাবেজের লগ দেখতে:
+bash
+docker logs -f subscription-booking-db
+৩. প্রজেক্ট পুরোপুরি বন্ধ (Stop) করতে
+bash
+docker compose down
+৪. কোডে নতুন কোনো বড় পরিবর্তন বা প্যাকেজ অ্যাড করলে রিবিল্ড করার নিয়ম
+যদি আপনি ব্যাকএন্ডের package.json বা Dockerfile এ কোনো পরিবর্তন আনেন, তখন একবার রি-বিল্ড করবেন:
+
+bash
+docker compose up -d --build
+(সাধারণ কোড এডিটের ক্ষেত্রে রিবিল্ড লাগবে না, কারণ ./server ভলিউম মাউন্ট করা আছে যা সাথে সাথে লাইভ আপডেট নিয়ে নিবে।)
+
+🔑 এক ক্লিকে টেস্টিং ক্রেডেনশিয়ালস:
+লগইন পেজে (http://localhost:3000/login) সরাসরি 1-Click Quick Login বাটন রয়েছে, অথবা নিচের ক্রেডেনশিয়াল ব্যবহার করতে পারেন:
+
+Role	Email	Password	Dashboard Features
+Admin	admin@system.com	admin1234	KPI Stats, Categories, Services, Plans, Slots, Bookings, Audit Logs
+Staff	staff@system.com	staff1234	Today's Assigned Schedules, 1-Click Job Completion
+Customer	customer@system.com	customer1234	Remaining Plan Credits, Slot Booking, Instant Cancel & Refund
+12:43 PM

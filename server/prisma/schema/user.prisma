@@ -1,0 +1,34 @@
+model User {
+  id               String         @id @default(uuid())
+  email            String         @unique
+  password         String
+  role             UserRole       @default(CUSTOMER)
+  status           UserStatus     @default(ACTIVE)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  profile          Profile?
+  subscriptions    Subscription[]
+  bookings         Booking[]      @relation("CustomerBookings")
+  assignedSlots    StaffSlot[]    @relation("StaffAssignedSlots")
+  activityLogs     ActivityLog[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  fullName    String
+  phone       String?
+  avatar      String?
+  address     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
