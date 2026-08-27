@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Menu, X, LogIn, ShieldCheck, User } from "lucide-react";
 import { IUser } from "@/types";
 import { clientFetch } from "@/services/clientFetch";
+import { logoutUser } from "@/app/(auth)/_services/logout.service";
 import { toast } from "sonner";
 
 interface NavbarProps {
@@ -19,19 +20,27 @@ export const Navbar: React.FC<NavbarProps> = ({ user: initialUser, onLogout }) =
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const fetchAuthUser = async () => {
+    try {
+      const res = await clientFetch("/auth/me");
+      const data = await res.json();
+      if (data.success && data.data) {
+        setCurrentUser(data.data);
+      } else {
+        setCurrentUser(null);
+      }
+    } catch {
+      setCurrentUser(null);
+    }
+  };
 
   useEffect(() => {
     if (initialUser) {
       setCurrentUser(initialUser);
     } else {
-      clientFetch("/auth/me")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success && data.data) {
-            setCurrentUser(data.data);
-          }
-        })
-        .catch(() => {});
+      fetchAuthUser();
     }
   }, [initialUser, pathname]);
 
@@ -50,12 +59,37 @@ export const Navbar: React.FC<NavbarProps> = ({ user: initialUser, onLogout }) =
 
   const handleLogout = async () => {
     try {
-      await clientFetch("/auth/logout", { method: "POST" });
+      // 1. Call backend logout
+      try {
+        await clientFetch("/auth/logout", { method: "POST" });
+      } catch {}
+
+      // 2. Clear client-side token storage & cookies
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("userRole");
+        document.cookie = "auth_token=; Max-Age=0; path=/;";
+        document.cookie = "userRole=; Max-Age=0; path=/;";
+        document.cookie = "accessToken=; Max-Age=0; path=/;";
+      }
+
+      // 3. Call Server Action to delete Next.js HTTP-only cookies
+      if (onLogout) {
+        onLogout();
+      } else {
+        await logoutUser();
+      }
+
       setCurrentUser(null);
       toast.success("Logged out successfully");
-      router.push("/login");
-      router.refresh();
+
+      startTransition(() => {
+        router.push("/login");
+        router.refresh();
+      });
     } catch {
+      setCurrentUser(null);
       router.push("/login");
     }
   };
@@ -117,7 +151,8 @@ export const Navbar: React.FC<NavbarProps> = ({ user: initialUser, onLogout }) =
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onLogout || handleLogout}
+                disabled={isPending}
+                onClick={handleLogout}
                 className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 font-semibold"
               >
                 Logout
@@ -176,10 +211,10 @@ export const Navbar: React.FC<NavbarProps> = ({ user: initialUser, onLogout }) =
                 </Link>
                 <Button
                   variant="outline"
+                  disabled={isPending}
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    if (onLogout) onLogout();
-                    else handleLogout();
+                    handleLogout();
                   }}
                   className="w-full text-rose-600 font-semibold"
                 >

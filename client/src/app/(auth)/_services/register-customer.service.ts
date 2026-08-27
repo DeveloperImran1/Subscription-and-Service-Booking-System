@@ -54,6 +54,7 @@ export const registerCustomer = async (_currentState: any, formData: FormData): 
     const { accessToken, refreshToken, user } = result.data;
     const cookieBase = getCookieOptions();
 
+    // 1. Store in HTTP-only cookies
     await setCookie("accessToken", accessToken, {
       ...cookieBase,
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -62,6 +63,13 @@ export const registerCustomer = async (_currentState: any, formData: FormData): 
     await setCookie("refreshToken", refreshToken, {
       ...cookieBase,
       maxAge: 90 * 24 * 60 * 60 * 1000,
+    });
+
+    // 2. Store client-accessible cookies
+    await setCookie("auth_token", accessToken, {
+      ...cookieBase,
+      httpOnly: false,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     await setCookie("userRole", user.role, {

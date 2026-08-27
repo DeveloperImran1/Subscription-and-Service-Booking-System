@@ -1,4 +1,3 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
@@ -10,24 +9,26 @@ import {
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const accessToken = request.cookies.get("accessToken")?.value || null;
+  const accessToken =
+    request.cookies.get("accessToken")?.value ||
+    request.cookies.get("auth_token")?.value ||
+    null;
 
-  let userRole: UserRole | null = null;
-  if (accessToken) {
+  let userRole: UserRole | null =
+    (request.cookies.get("userRole")?.value as UserRole) || null;
+
+  if (accessToken && !userRole) {
     try {
-      const verifiedToken = jwt.verify(
-        accessToken,
-        process.env.JWT_SECRET as string,
-      ) as JwtPayload;
-
-      userRole = verifiedToken.role as UserRole;
-    } catch {
-      // Invalid/expired token
-      const response = NextResponse.redirect(new URL("/login", request.url));
-      response.cookies.delete("accessToken");
-      response.cookies.delete("refreshToken");
-      return response;
-    }
+      const payloadBase64 = accessToken.split(".")[1];
+      if (payloadBase64) {
+        const decoded = JSON.parse(
+          Buffer.from(payloadBase64, "base64").toString("utf-8")
+        );
+        if (decoded?.role) {
+          userRole = decoded.role as UserRole;
+        }
+      }
+    } catch {}
   }
 
   const routerOwner = getRouteOwner(pathname);
@@ -36,7 +37,7 @@ export async function proxy(request: NextRequest) {
   // 1. Authenticated user trying to access login/register -> redirect to dashboard
   if (accessToken && isAuth) {
     return NextResponse.redirect(
-      new URL(getDefaultDashboardRoute(userRole), request.url),
+      new URL(getDefaultDashboardRoute(userRole), request.url)
     );
   }
 
@@ -53,9 +54,9 @@ export async function proxy(request: NextRequest) {
     routerOwner === "STAFF" ||
     routerOwner === "CUSTOMER"
   ) {
-    if (userRole !== routerOwner) {
+    if (userRole && userRole !== routerOwner) {
       return NextResponse.redirect(
-        new URL(getDefaultDashboardRoute(userRole), request.url),
+        new URL(getDefaultDashboardRoute(userRole), request.url)
       );
     }
   }

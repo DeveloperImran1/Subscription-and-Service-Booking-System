@@ -6,7 +6,6 @@ import { serverFetch } from "@/services/http";
 import { setCookie } from "./token-handlers.service";
 import { getCookieOptions } from "@/lib/auth/cookie-config";
 import { getDefaultDashboardRoute, UserRole } from "@/lib/auth/auth-utils";
-import jwt, { JwtPayload } from "jsonwebtoken";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -41,7 +40,7 @@ export const loginUser = async (_currentState: any, formData: FormData): Promise
     const { accessToken, refreshToken, user } = result.data;
     const cookieBase = getCookieOptions();
 
-    // Store in HTTP-only cookies
+    // 1. Store in HTTP-only cookies for Next.js middleware & server actions
     await setCookie("accessToken", accessToken, {
       ...cookieBase,
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -52,7 +51,13 @@ export const loginUser = async (_currentState: any, formData: FormData): Promise
       maxAge: 90 * 24 * 60 * 60 * 1000,
     });
 
-    // Client-side readable cookie to easily inspect auth state
+    // 2. Store client-accessible cookie for clientFetch & browser components
+    await setCookie("auth_token", accessToken, {
+      ...cookieBase,
+      httpOnly: false,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
     await setCookie("userRole", user.role, {
       ...cookieBase,
       httpOnly: false,

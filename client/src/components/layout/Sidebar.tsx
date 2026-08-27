@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { UserRole, IUser } from "@/types";
@@ -16,10 +16,10 @@ import {
   UserCheck,
   User,
   LogOut,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { clientFetch } from "@/services/clientFetch";
+import { logoutUser } from "@/app/(auth)/_services/logout.service";
 import { toast } from "sonner";
 
 interface SidebarProps {
@@ -38,6 +38,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<IUser | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     clientFetch("/auth/me")
@@ -88,10 +89,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleLogout = async () => {
     try {
-      await clientFetch("/auth/logout", { method: "POST" });
+      try {
+        await clientFetch("/auth/logout", { method: "POST" });
+      } catch {}
+
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("userRole");
+        document.cookie = "auth_token=; Max-Age=0; path=/;";
+        document.cookie = "userRole=; Max-Age=0; path=/;";
+        document.cookie = "accessToken=; Max-Age=0; path=/;";
+      }
+
+      if (onLogout) {
+        onLogout();
+      } else {
+        await logoutUser();
+      }
+
       toast.success("Logged out successfully");
-      router.push("/login");
-      router.refresh();
+
+      startTransition(() => {
+        router.push("/login");
+        router.refresh();
+      });
     } catch {
       router.push("/login");
     }
@@ -99,21 +121,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside className="w-64 border-r border-slate-200/80 bg-white min-h-screen flex flex-col justify-between p-4 shrink-0 shadow-xs">
-      <div className="space-y-6">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-bold shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base font-black tracking-tight text-slate-900 leading-none">
-              Servi<span className="text-blue-600">Sync</span>
-            </span>
-            <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
-              {inferredRole} Portal
-            </span>
-          </div>
-        </Link>
+      <div className="space-y-4">
+        {/* Navigation Category Label (No duplicate logo) */}
+        <div className="px-3 pt-1 pb-2 border-b border-slate-100 flex items-center justify-between">
+          <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+            {inferredRole} Menu
+          </span>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+            Active Portal
+          </span>
+        </div>
 
         {/* Navigation Links */}
         <nav className="space-y-1">
@@ -164,7 +181,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <Button
           variant="outline"
           size="sm"
-          onClick={onLogout || handleLogout}
+          disabled={isPending}
+          onClick={handleLogout}
           className="w-full rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-slate-200 justify-start"
         >
           <LogOut className="h-4 w-4 mr-2" />

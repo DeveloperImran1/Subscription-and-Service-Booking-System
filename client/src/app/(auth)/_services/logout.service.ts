@@ -9,11 +9,12 @@ export const logoutUser = async () => {
   try {
     await serverFetch.post("/auth/logout");
   } catch {
-    // Proceed with clearing cookies
+    // Continue with clearing cookies
   }
 
   await deleteCookie("accessToken");
   await deleteCookie("refreshToken");
+  await deleteCookie("auth_token");
   await deleteCookie("userRole");
 
   revalidatePath("/", "layout");
