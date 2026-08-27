@@ -15,6 +15,12 @@ router.post(
 );
 
 router.get(
+  '/my-bookings',
+  auth(UserRole.CUSTOMER, UserRole.ADMIN, UserRole.STAFF),
+  BookingController.getMyBookings,
+);
+
+router.get(
   '/',
   auth(UserRole.ADMIN, UserRole.STAFF, UserRole.CUSTOMER),
   BookingController.getAllBookings,
@@ -24,6 +30,12 @@ router.get(
   '/:id',
   auth(UserRole.ADMIN, UserRole.STAFF, UserRole.CUSTOMER),
   BookingController.getBookingById,
+);
+
+router.post(
+  '/:id/cancel',
+  auth(UserRole.ADMIN, UserRole.STAFF, UserRole.CUSTOMER),
+  BookingController.cancelBooking,
 );
 
 router.patch(

@@ -73,13 +73,19 @@ export default function AdminServicesPage() {
         : "/services";
       const method = editingService ? "PATCH" : "POST";
 
+      const body = {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        categoryId: formData.categoryId,
+        price: Number(formData.price),
+        durationMin: Number(formData.durationMin),
+        status: formData.status,
+        image: formData.imageUrl?.trim() || undefined,
+      };
+
       const res = await clientFetch(url, {
         method,
-        body: JSON.stringify({
-          ...formData,
-          price: Number(formData.price),
-          durationMin: Number(formData.durationMin),
-        }),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
 

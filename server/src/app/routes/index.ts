@@ -24,6 +24,8 @@ const moduleRoutes = [
   { path: '/bookings', route: BookingRoutes },
   { path: '/payments', route: PaymentRoutes },
   { path: '/activities', route: ActivityRoutes },
+  { path: '/activity-logs', route: ActivityRoutes },
+  { path: '/logs', route: ActivityRoutes },
   { path: '/meta', route: MetaRoutes },
 ];
 

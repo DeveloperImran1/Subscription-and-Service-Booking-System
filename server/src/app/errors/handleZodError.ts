@@ -15,8 +15,9 @@ export interface IGenericErrorResponse {
 
 const handleZodError = (error: ZodError): IGenericErrorResponse => {
   const errors: IGenericErrorMessage[] = error.issues.map((issue) => {
+    const rawField = issue.path[issue.path.length - 1];
     return {
-      field: issue.path[issue.path.length - 1],
+      field: typeof rawField === 'symbol' ? rawField.toString() : rawField,
       message: issue.message,
     };
   });

@@ -6,7 +6,16 @@ import pick from '../../../helpers/pick';
 import { UserService } from './user.service';
 
 const getAllUsers = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, ['searchTerm', 'role', 'status', 'page', 'limit', 'sortBy', 'sortOrder']);
+  const filters = pick(req.query, [
+    'searchTerm',
+    'role',
+    'status',
+    'page',
+    'limit',
+    'sortBy',
+    'sortOrder',
+  ]);
+
   const result = await UserService.getAllUsers(filters as any);
 
   sendResponse(res, {
@@ -24,7 +33,7 @@ const createStaff = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: 'Staff member created successfully!',
+    message: 'Staff account created successfully!',
     data: result,
   });
 });
@@ -42,7 +51,7 @@ const getStaffMembers = catchAsync(async (_req: Request, res: Response) => {
 
 const updateUserStatus = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await UserService.updateUserStatus(id, req.body);
+  const result = await UserService.updateUserStatus(String(id), req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

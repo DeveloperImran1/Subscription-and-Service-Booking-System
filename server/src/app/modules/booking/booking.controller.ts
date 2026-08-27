@@ -21,7 +21,7 @@ const cancelBooking = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const userId = req.user!.id;
   const userRole = req.user!.role;
-  const result = await BookingService.cancelBooking(id, userId, userRole);
+  const result = await BookingService.cancelBooking(String(id), userId, userRole);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -35,13 +35,27 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const { status } = req.body;
   const userId = req.user!.id;
-  const result = await BookingService.updateBookingStatus(id, status, userId);
+  const result = await BookingService.updateBookingStatus(String(id), status, userId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: 'Booking status updated successfully!',
     data: result,
+  });
+});
+
+const getMyBookings = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const filters = { customerId: userId, limit: 100, sortBy: 'createdAt', sortOrder: 'desc' };
+  const result = await BookingService.getAllBookings(filters as any);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: 'My bookings retrieved successfully!',
+    meta: result.meta,
+    data: result.data,
   });
 });
 
@@ -79,7 +93,7 @@ const getAllBookings = catchAsync(async (req: Request, res: Response) => {
 
 const getBookingById = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await BookingService.getBookingById(id);
+  const result = await BookingService.getBookingById(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -93,6 +107,7 @@ export const BookingController = {
   createBooking,
   cancelBooking,
   updateBookingStatus,
+  getMyBookings,
   getAllBookings,
   getBookingById,
 };

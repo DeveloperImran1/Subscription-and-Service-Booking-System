@@ -16,7 +16,7 @@ const createPlan = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllPlans = catchAsync(async (req: Request, res: Response) => {
-  const isActiveOnly = req.query.active === 'true';
+  const isActiveOnly = req.query.isActive !== 'false';
   const result = await PlanService.getAllPlans(isActiveOnly);
 
   sendResponse(res, {
@@ -29,7 +29,7 @@ const getAllPlans = catchAsync(async (req: Request, res: Response) => {
 
 const getPlanById = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await PlanService.getPlanById(id);
+  const result = await PlanService.getPlanById(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -41,7 +41,7 @@ const getPlanById = catchAsync(async (req: Request, res: Response) => {
 
 const updatePlan = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await PlanService.updatePlan(id, req.body);
+  const result = await PlanService.updatePlan(String(id), req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -53,7 +53,7 @@ const updatePlan = catchAsync(async (req: Request, res: Response) => {
 
 const deletePlan = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await PlanService.deletePlan(id);
+  const result = await PlanService.deletePlan(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

@@ -6,13 +6,12 @@ import pick from '../../../helpers/pick';
 import { SlotService } from './slot.service';
 
 const createSlot = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user?.id;
-  const result = await SlotService.createSlot(req.body, userId);
+  const result = await SlotService.createSlot(req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
-    message: 'Slot created successfully!',
+    message: 'Time slot created successfully!',
     data: result,
   });
 });
@@ -22,7 +21,6 @@ const getAllSlots = catchAsync(async (req: Request, res: Response) => {
     'serviceId',
     'date',
     'isActive',
-    'availableOnly',
     'staffId',
     'page',
     'limit',
@@ -30,11 +28,7 @@ const getAllSlots = catchAsync(async (req: Request, res: Response) => {
     'sortOrder',
   ]);
 
-  const result = await SlotService.getAllSlots({
-    ...filters,
-    availableOnly: req.query.availableOnly === 'true',
-    isActive: req.query.isActive !== undefined ? req.query.isActive === 'true' : undefined,
-  } as any);
+  const result = await SlotService.getAllSlots(filters as any);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -47,7 +41,7 @@ const getAllSlots = catchAsync(async (req: Request, res: Response) => {
 
 const getSlotById = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await SlotService.getSlotById(id);
+  const result = await SlotService.getSlotById(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -59,7 +53,7 @@ const getSlotById = catchAsync(async (req: Request, res: Response) => {
 
 const updateSlot = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await SlotService.updateSlot(id, req.body);
+  const result = await SlotService.updateSlot(String(id), req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -71,7 +65,7 @@ const updateSlot = catchAsync(async (req: Request, res: Response) => {
 
 const deleteSlot = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await SlotService.deleteSlot(id);
+  const result = await SlotService.deleteSlot(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

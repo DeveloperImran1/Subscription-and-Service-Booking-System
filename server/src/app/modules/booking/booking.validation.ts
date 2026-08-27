@@ -1,22 +1,19 @@
 import { z } from 'zod';
-import { BookingStatus, BookingType } from '@prisma/client';
+import { BookingType, BookingStatus } from '@prisma/client';
 
 const createBooking = z.object({
   body: z.object({
-    serviceId: z.string({ required_error: 'Service ID is required' }),
-    slotId: z.string({ required_error: 'Slot ID is required' }),
-    bookingType: z.nativeEnum(BookingType, {
-      required_error: 'Booking type is required (SUBSCRIPTION or ONE_TIME)',
-    }),
-    subscriptionId: z.string().optional(),
+    serviceId: z.string().min(1, 'Service ID is required'),
+    slotId: z.string().min(1, 'Slot ID is required'),
+    bookingType: z.nativeEnum(BookingType),
+    userSubscriptionId: z.string().optional(),
+    customerNote: z.string().optional(),
   }),
 });
 
 const updateBookingStatus = z.object({
   body: z.object({
-    status: z.nativeEnum(BookingStatus, {
-      required_error: 'Status is required (PENDING, CONFIRMED, COMPLETED, CANCELLED)',
-    }),
+    status: z.nativeEnum(BookingStatus),
   }),
 });
 

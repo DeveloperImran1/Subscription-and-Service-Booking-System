@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
-const processPayment = z.object({
+const createPayment = z.object({
   body: z.object({
-    bookingId: z.string({ required_error: 'Booking ID is required' }),
-    paymentMethod: z.string().optional().default('MOCK_CREDIT_CARD'),
+    bookingId: z.string().min(1, 'Booking ID is required'),
+    paymentMethod: z.string().optional().default('CREDIT_CARD'),
   }),
 });
 
 export const PaymentValidation = {
-  processPayment,
+  createPayment,
+  processPayment: createPayment,
 };

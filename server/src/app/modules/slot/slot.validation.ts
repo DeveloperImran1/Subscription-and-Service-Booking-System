@@ -2,18 +2,21 @@ import { z } from 'zod';
 
 const createSlot = z.object({
   body: z.object({
-    serviceId: z.string({ required_error: 'Service ID is required' }),
-    date: z.string({ required_error: 'Date is required (YYYY-MM-DD)' }),
-    startTime: z.string({ required_error: 'Start time is required (e.g. 10:00 AM)' }),
-    endTime: z.string({ required_error: 'End time is required (e.g. 12:00 PM)' }),
-    capacity: z.number().int().min(1, 'Capacity must be at least 1').default(1),
+    serviceId: z.string().min(1, 'Service ID is required'),
+    date: z.string().min(1, 'Date is required (YYYY-MM-DD)'),
+    startTime: z.string().min(1, 'Start time is required (e.g. 10:00 AM)'),
+    endTime: z.string().min(1, 'End time is required (e.g. 12:00 PM)'),
+    capacity: z.number().int().positive('Capacity must be a positive integer').default(1),
     staffIds: z.array(z.string()).optional(),
   }),
 });
 
 const updateSlot = z.object({
   body: z.object({
-    capacity: z.number().int().min(1).optional(),
+    date: z.string().optional(),
+    startTime: z.string().optional(),
+    endTime: z.string().optional(),
+    capacity: z.number().int().positive().optional(),
     isActive: z.boolean().optional(),
     staffIds: z.array(z.string()).optional(),
   }),

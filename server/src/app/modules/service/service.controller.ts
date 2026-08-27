@@ -43,7 +43,7 @@ const getAllServices = catchAsync(async (req: Request, res: Response) => {
 
 const getServiceById = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await ServiceService.getServiceById(id);
+  const result = await ServiceService.getServiceById(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -55,7 +55,7 @@ const getServiceById = catchAsync(async (req: Request, res: Response) => {
 
 const updateService = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await ServiceService.updateService(id, req.body);
+  const result = await ServiceService.updateService(String(id), req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -67,7 +67,7 @@ const updateService = catchAsync(async (req: Request, res: Response) => {
 
 const deleteService = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await ServiceService.deleteService(id);
+  const result = await ServiceService.deleteService(String(id));
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

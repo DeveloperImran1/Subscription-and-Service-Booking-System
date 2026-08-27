@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-const purchaseSubscription = z.object({
+const createSubscription = z.object({
   body: z.object({
-    subscriptionPlanId: z.string({ required_error: 'Subscription plan ID is required' }),
+    subscriptionPlanId: z.string().min(1, 'Subscription plan ID is required'),
   }),
 });
 
 export const SubscriptionValidation = {
-  purchaseSubscription,
+  createSubscription,
+  purchaseSubscription: createSubscription,
 };

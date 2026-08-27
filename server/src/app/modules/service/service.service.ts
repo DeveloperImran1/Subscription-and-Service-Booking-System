@@ -175,6 +175,7 @@ const updateService = async (id: string, payload: {
   durationMin?: number;
   status?: ServiceStatus;
   image?: string;
+  imageUrl?: string;
 }) => {
   const service = await prisma.service.findUnique({ where: { id } });
   if (!service) {
@@ -186,10 +187,14 @@ const updateService = async (id: string, payload: {
     slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
   }
 
+  const { imageUrl, image, ...restData } = payload;
+  const finalImage = image !== undefined ? image : imageUrl;
+
   return prisma.service.update({
     where: { id },
     data: {
-      ...payload,
+      ...restData,
+      ...(finalImage !== undefined && { image: finalImage }),
       slug,
     },
     include: {
