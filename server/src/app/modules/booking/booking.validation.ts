@@ -7,6 +7,7 @@ const createBooking = z.object({
     slotId: z.string().min(1, 'Slot ID is required'),
     bookingType: z.nativeEnum(BookingType),
     userSubscriptionId: z.string().optional(),
+    subscriptionId: z.string().optional(),
     customerNote: z.string().optional(),
   }),
 });

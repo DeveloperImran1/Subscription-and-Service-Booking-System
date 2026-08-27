@@ -2,11 +2,11 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import catchAsync from '../../../shared/catchAsync';
 import sendResponse from '../../../shared/sendResponse';
-import pick from '../../../helpers/pick';
 import { SlotService } from './slot.service';
 
 const createSlot = catchAsync(async (req: Request, res: Response) => {
-  const result = await SlotService.createSlot(req.body);
+  const userId = req.user?.id;
+  const result = await SlotService.createSlot(req.body, userId);
 
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
@@ -17,18 +17,28 @@ const createSlot = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getAllSlots = catchAsync(async (req: Request, res: Response) => {
-  const filters = pick(req.query, [
-    'serviceId',
-    'date',
-    'isActive',
-    'staffId',
-    'page',
-    'limit',
-    'sortBy',
-    'sortOrder',
-  ]);
+  const { serviceId, date, staffId, page, limit, sortBy, sortOrder } = req.query;
 
-  const result = await SlotService.getAllSlots(filters as any);
+  let isActive: boolean | undefined = undefined;
+  if (req.query.isActive !== undefined) {
+    isActive = String(req.query.isActive) === 'true';
+  }
+
+  const availableOnly = String(req.query.availableOnly) === 'true';
+
+  const filters = {
+    serviceId: serviceId as string,
+    date: date as string,
+    isActive,
+    availableOnly,
+    staffId: staffId as string,
+    page: page ? Number(page) : undefined,
+    limit: limit ? Number(limit) : 100,
+    sortBy: (sortBy as string) || 'date',
+    sortOrder: (sortOrder as 'asc' | 'desc') || 'asc',
+  };
+
+  const result = await SlotService.getAllSlots(filters);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

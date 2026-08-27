@@ -8,6 +8,7 @@ const createSlot = z.object({
     endTime: z.string().min(1, 'End time is required (e.g. 12:00 PM)'),
     capacity: z.number().int().positive('Capacity must be a positive integer').default(1),
     staffIds: z.array(z.string()).optional(),
+    staffId: z.string().optional(),
   }),
 });
 
@@ -19,6 +20,7 @@ const updateSlot = z.object({
     capacity: z.number().int().positive().optional(),
     isActive: z.boolean().optional(),
     staffIds: z.array(z.string()).optional(),
+    staffId: z.string().optional(),
   }),
 });
 

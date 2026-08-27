@@ -11,6 +11,7 @@ interface ICreateSlotPayload {
   endTime: string;
   capacity: number;
   staffIds?: string[];
+  staffId?: string;
 }
 
 const createSlot = async (payload: ICreateSlotPayload, userId?: string) => {
@@ -23,6 +24,8 @@ const createSlot = async (payload: ICreateSlotPayload, userId?: string) => {
   }
 
   const slotDate = new Date(payload.date);
+  const rawStaffIds = payload.staffIds || (payload.staffId ? [payload.staffId] : []);
+  const staffIds = rawStaffIds.filter(Boolean);
 
   const slot = await prisma.slot.create({
     data: {
@@ -30,12 +33,12 @@ const createSlot = async (payload: ICreateSlotPayload, userId?: string) => {
       date: slotDate,
       startTime: payload.startTime,
       endTime: payload.endTime,
-      capacity: payload.capacity,
+      capacity: Number(payload.capacity),
       bookedCount: 0,
       isActive: true,
-      staffSlots: payload.staffIds && payload.staffIds.length > 0
+      staffSlots: staffIds.length > 0
         ? {
-            create: payload.staffIds.map((staffId) => ({ staffId })),
+            create: staffIds.map((staffId) => ({ staffId })),
           }
         : undefined,
     },

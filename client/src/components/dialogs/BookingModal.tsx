@@ -64,16 +64,27 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const fetchAvailableSlots = async (serviceId: string) => {
     setIsLoadingSlots(true);
     try {
-      const res = await clientFetch(`/slots?serviceId=${serviceId}&isActive=true&availableOnly=true`);
+      const res = await clientFetch(`/slots?serviceId=${serviceId}&isActive=true`);
       const data = await res.json();
-      if (data.success) {
-        setSlots(data.data || []);
-        if (data.data && data.data.length > 0) {
-          setSelectedSlotId(data.data[0].id);
-        }
+      let availableList: ISlot[] = [];
+      if (data.success && Array.isArray(data.data)) {
+        availableList = data.data.filter((s: ISlot) => s.bookedCount < s.capacity);
+      } else if (service?.slots && Array.isArray(service.slots)) {
+        availableList = service.slots.filter((s: ISlot) => s.bookedCount < s.capacity);
+      }
+
+      setSlots(availableList);
+      if (availableList.length > 0) {
+        setSelectedSlotId(availableList[0].id);
       }
     } catch {
-      toast.error("Failed to load available slots");
+      if (service?.slots && Array.isArray(service.slots)) {
+        const availableList = service.slots.filter((s: ISlot) => s.bookedCount < s.capacity);
+        setSlots(availableList);
+        if (availableList.length > 0) setSelectedSlotId(availableList[0].id);
+      } else {
+        toast.error("Failed to load available slots");
+      }
     } finally {
       setIsLoadingSlots(false);
     }
@@ -95,6 +106,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           slotId: selectedSlotId,
           bookingType,
           subscriptionId: bookingType === "SUBSCRIPTION" ? activeSubscription?.id : undefined,
+          userSubscriptionId: bookingType === "SUBSCRIPTION" ? activeSubscription?.id : undefined,
         }),
       });
 
